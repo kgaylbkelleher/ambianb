@@ -17,7 +17,6 @@ import argparse
 import time
 import re
 import svgwrite
-import imp
 import os
 from edgetpu.classification.engine import ClassificationEngine
 import gstreamer
@@ -34,7 +33,7 @@ def generate_svg(dwg, text_lines):
       dwg.add(dwg.text(line, insert=(10, y*20), fill='white', font_size='20'))
 
 def main():
-    default_model_dir = "../all_models"
+    default_model_dir = "ai_models"
     default_model = 'mobilenet_v2_1.0_224_quant_edgetpu.tflite'
     default_labels = 'imagenet_labels.txt'
     parser = argparse.ArgumentParser()
@@ -56,6 +55,7 @@ def main():
     def user_callback(image, svg_canvas):
       nonlocal last_time
       start_time = time.monotonic()
+      print('Running TF/Coral classification model.\n ')
       results = engine.ClassifyWithImage(image, threshold=args.threshold, top_k=args.top_k)
       end_time = time.monotonic()
       text_lines = [
