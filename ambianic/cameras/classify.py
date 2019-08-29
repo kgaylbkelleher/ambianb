@@ -16,7 +16,6 @@
 import argparse
 import time
 import re
-import svgwrite
 import os
 from edgetpu.classification.engine import ClassificationEngine
 from gstreamer import InputStreamProcessor
@@ -43,7 +42,7 @@ def main():
                         default=os.path.join(default_model_dir, default_labels))
     parser.add_argument('--top_k', type=int, default=3,
                         help='number of classes with highest score to display')
-    parser.add_argument('--threshold', type=float, default=0.1,
+    parser.add_argument('--threshold', type=float, default=0.6,
                         help='class score threshold')
     args = parser.parse_args()
 
