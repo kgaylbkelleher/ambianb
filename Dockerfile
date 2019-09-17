@@ -1,23 +1,21 @@
-FROM python:3.7.4-slim-buster
+FROM debian:buster-slim
 LABEL maintainer="Ivelin Ivanov <ivelin@ambianic.ai>"
 
 VOLUME /workspace
 
 WORKDIR /opt/ambianic
 
-# quietly update apt-get and install sudo which is not available by default on slim buster
-RUN apt-get update -qq && apt-get install -qq sudo
-
-# Copy native dependencies install script
-COPY install_requirements.sh install_requirements.sh
+# Copy dependencies install list and script
+# COPY install_requirements.sh install_requirements.sh
+COPY ["install_requirements.sh", "requirements.txt", "./"]
 RUN ./install_requirements.sh
 
 # CMD bash
 
 # [backend setup]
 # Install Python dependencies
-COPY requirements.txt requirements.txt
-RUN pip3 install --no-cache-dir -r requirements.txt
+# COPY requirements.txt requirements.txt
+# RUN pip3 install --no-cache-dir -r requirements.txt
 
 # [production]
 
