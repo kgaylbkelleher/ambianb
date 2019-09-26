@@ -12,16 +12,19 @@ set -x
 # detect effective CPU architecture
 if $(arch | grep -q 86)
 then
-  architecture="x86"
+  export architecture="x86"
 elif $(arch | grep -q arm)
 then
-  architecture="arm"
+  export architecture="arm"
 fi
 echo $(arch)
 echo "Effective CPU architecture: $architecture"
 
-# quietly update apt-get, install sudo and python3 which is not available by default on slim buster
-apt-get update -y && apt-get install -y sudo && apt-get install -y python3 && apt-get install -y python3-pip
+# update apt-get and install sudo
+apt-get update -y && apt-get install -y sudo
+
+# install python3 which is not available by default on slim buster
+apt-get install -y python3 && apt-get install -y python3-pip
 
 # Install gstreamer
 sudo apt-get update && sudo apt-get install -y gstreamer1.0-plugins-bad gstreamer1.0-plugins-good python3-gst-1.0 python3-gi
@@ -63,11 +66,18 @@ then
   sudo pip3 install https://dl.google.com/coral/python/tflite_runtime-1.14.0-cp37-cp37m-linux_armv7l.whl
 fi
 
-wget https://dl.google.com/coral/edgetpu_api/edgetpu_api_latest.tar.gz -O edgetpu_api.tar.gz --trust-server-names
+# install wget
+apt-get install -y curl
 
-tar xzf edgetpu_api.tar.gz
+# wget https://dl.google.com/coral/edgetpu_api/edgetpu_api_latest.tar.gz -O edgetpu_api.tar.gz --trust-server-names
+curl -k -L -o /tmp/edgetpu_api.tar.gz https://dl.google.com/coral/edgetpu_api/edgetpu_api_latest.tar.gz
 
-sudo edgetpu_api/install.sh
+tar xzf /tmp/edgetpu_api.tar.gz -C /tmp
+
+echo "Effective CPU architecture: $architecture"
+export architecture
+cp build/install-edgetpu.sh /tmp/edgetpu_api/install.sh
+/tmp/edgetpu_api/install.sh
 
 # install ai models
 # mkdir -p ai_models
